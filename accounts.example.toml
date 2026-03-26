@@ -1,13 +1,15 @@
 # 微博超话签到 - 账号配置
 # 每个 [[accounts]] 块代表一个账号
+#
 # cookie 从浏览器开发者工具中获取（F12 -> Application -> Cookies -> weibo.com）
+# 复制完整的 Cookie 字符串粘贴到 cookie 字段
 #
 # 使用方法：复制本文件为 accounts.toml，填入真实 cookie
 #   cp accounts.example.toml accounts.toml
 
 [[accounts]]
-name = "我的账号"          # 可选备注（自定义）
-# uid 和 screen_name 无需手动填写，首次运行后自动获取
-sub = "你的SUB值"
-subp = "你的SUBP值"
+name = "我的账号"
+# cookie 格式：完整的 Cookie 字符串，从浏览器复制
+# 示例：cookie = "SUB=xxx; SUBP=xxx; ALF=xxx; ..."
+cookie = "你的完整 Cookie 字符串"
 active = true

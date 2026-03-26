@@ -44,7 +44,12 @@ def run_checkin(config: tomlkit.TOMLDocument, accounts: list, logger) -> list[Ac
         label = display_name(acc)
         logger.info("开始处理账号: %s", label)
 
-        cookie = {"SUB": acc["sub"], "SUBP": acc["subp"]}
+        # 支持完整 cookie 字符串或传统的 sub/subp 字段
+        if "cookie" in acc:
+            cookie = acc["cookie"]
+        else:
+            cookie = {"SUB": acc["sub"], "SUBP": acc["subp"]}
+
         weibo = Weibo(cookie)
 
         try:
@@ -60,11 +65,15 @@ def run_checkin(config: tomlkit.TOMLDocument, accounts: list, logger) -> list[Ac
                 error=str(exc),
             )
 
-        # 回写 uid 和 screen_name 到配置
+        # 回写 uid、screen_name 和 cookie 到配置
         if result.uid:
             acc["uid"] = result.uid
         if result.screen_name:
             acc["screen_name"] = result.screen_name
+
+        if result.success:
+            updated_cookie = weibo.get_updated_cookie()
+            acc["cookie"] = updated_cookie
 
         if result.cookie_expired:
             logger.warning("%s | Cookie 已过期，请更新", label)
