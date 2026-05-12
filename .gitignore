@@ -9,3 +9,5 @@ uv.lock
 \logs
 accounts.toml
 CLAUDE.md
+.weibo-cookie.*
+cron.log

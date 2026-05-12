@@ -13,3 +13,11 @@ name = "我的账号"
 # 示例：cookie = "SUB=xxx; SUBP=xxx; ALF=xxx; ..."
 cookie = "你的完整 Cookie 字符串"
 active = true
+# uid 和 screen_name 无需手动填写，首次运行后自动获取
+
+# 可选：账号级别的推送配置（覆盖 .env 全局配置）
+# 不配置则使用 .env 中的全局渠道
+# [accounts.notify]
+# bark_url = "https://api.day.app/你的key"
+# pushplus_token = "你的token"
+# serverchan_key = "你的key"
