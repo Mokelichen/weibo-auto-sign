@@ -1,6 +1,6 @@
 """测试 main.py 模块"""
 import pytest
-from main import display_name
+from main import checkin_topics, display_name
 
 
 class TestDisplayName:
@@ -25,3 +25,16 @@ class TestDisplayName:
     def test_name_none(self):
         """name 为 None 时降级"""
         assert display_name({"name": None, "screen_name": "user1"}) == "user1"
+
+
+class TestCheckinTopics:
+    """账号超话 allowlist 配置测试"""
+
+    def test_unconfigured_topics(self):
+        assert checkin_topics({}) is None
+
+    def test_configured_topics(self):
+        assert checkin_topics({"checkin_topics": ["王源", ""]}) == ["王源"]
+
+    def test_single_topic_string(self):
+        assert checkin_topics({"checkin_topics": "王源"}) == ["王源"]

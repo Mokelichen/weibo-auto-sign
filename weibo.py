@@ -269,7 +269,18 @@ class Weibo:
         except Exception as e:
             self.logger.warning("获取用户信息时出错: %s", e)
 
-    def dry_run(self, account_name: str) -> AccountResult:
+    @staticmethod
+    def _filter_topics(chaohua_list: list[dict], allowed_titles: list[str] | None) -> list[dict]:
+        if not allowed_titles:
+            return chaohua_list
+
+        allowed = {title.strip() for title in allowed_titles if title.strip()}
+        if not allowed:
+            return chaohua_list
+
+        return [topic for topic in chaohua_list if topic.get("title") in allowed]
+
+    def dry_run(self, account_name: str, allowed_topics: list[str] | None = None) -> AccountResult:
         """dry-run 模式：初始化会话并获取超话列表，不执行签到。"""
         if not self.init_session():
             return AccountResult(
@@ -281,7 +292,7 @@ class Weibo:
         screen_name = self.user_info.get("screen_name", "")
 
         try:
-            chaohua_list = self.get_topic_list()
+            chaohua_list = self._filter_topics(self.get_topic_list(), allowed_topics)
         except RuntimeError as e:
             return AccountResult(
                 name=account_name, screen_name=screen_name,
@@ -297,7 +308,7 @@ class Weibo:
             topic_list=chaohua_list,
         )
 
-    def start(self, account_name: str) -> AccountResult:
+    def start(self, account_name: str, allowed_topics: list[str] | None = None) -> AccountResult:
         if not self.init_session():
             return AccountResult(
                 name=account_name, screen_name="", uid="",
@@ -308,7 +319,7 @@ class Weibo:
         screen_name = self.user_info.get("screen_name", "")
 
         try:
-            chaohua_list = self.get_topic_list()
+            chaohua_list = self._filter_topics(self.get_topic_list(), allowed_topics)
         except RuntimeError as e:
             return AccountResult(
                 name=account_name, screen_name=screen_name,

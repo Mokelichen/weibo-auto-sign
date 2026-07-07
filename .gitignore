@@ -11,3 +11,5 @@ accounts.toml
 CLAUDE.md
 .weibo-cookie.*
 cron.log
+*.backup*
+*.log

@@ -53,6 +53,27 @@ class TestGetUpdatedCookie:
         assert "; " in result
 
 
+class TestTopicFiltering:
+    """超话过滤测试"""
+
+    def test_filter_topics_exact_title(self):
+        topics = [
+            {"title": "王源", "chaohua_id": "100808a"},
+            {"title": "王源柏林电影节", "chaohua_id": "100808b"},
+            {"title": "每日一善", "chaohua_id": "100808c"},
+        ]
+
+        result = Weibo._filter_topics(topics, ["王源"])
+
+        assert result == [{"title": "王源", "chaohua_id": "100808a"}]
+
+    def test_filter_topics_disabled_when_empty(self):
+        topics = [{"title": "王源", "chaohua_id": "100808a"}]
+
+        assert Weibo._filter_topics(topics, None) == topics
+        assert Weibo._filter_topics(topics, []) == topics
+
+
 class TestSessionHeaders:
     """会话 headers 测试"""
 

@@ -13,6 +13,8 @@ name = "我的账号"
 # 示例：cookie = "SUB=xxx; SUBP=xxx; ALF=xxx; ..."
 cookie = "你的完整 Cookie 字符串"
 active = true
+# 可选：只签到这些超话标题，必须精确匹配；不配置则签到全部关注超话
+# checkin_topics = ["王源"]
 # uid 和 screen_name 无需手动填写，首次运行后自动获取
 
 # 可选：账号级别的推送配置（覆盖 .env 全局配置）

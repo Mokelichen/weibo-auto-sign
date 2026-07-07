@@ -90,6 +90,21 @@ def display_name(acc: dict) -> str:
     return acc.get("name") or acc.get("screen_name") or acc.get("uid", "未知")
 
 
+def checkin_topics(acc: dict) -> list[str] | None:
+    """Return exact topic-title allowlist for an account, if configured."""
+    configured = acc.get("checkin_topics")
+    if not configured:
+        return None
+
+    if isinstance(configured, str):
+        values = [configured]
+    else:
+        values = list(configured)
+
+    topics = [str(value).strip() for value in values if str(value).strip()]
+    return topics or None
+
+
 def run_checkin(config: tomlkit.TOMLDocument, accounts: list, logger) -> list[AccountResult]:
     """执行签到并返回结果。"""
     results: list[AccountResult] = []
@@ -100,9 +115,12 @@ def run_checkin(config: tomlkit.TOMLDocument, accounts: list, logger) -> list[Ac
 
         cookie = _resolve_cookie(acc, logger)
         weibo = Weibo(cookie)
+        allowed_topics = checkin_topics(acc)
+        if allowed_topics:
+            logger.info("%s | 仅签到指定超话: %s", label, ", ".join(allowed_topics))
 
         try:
-            result = weibo.start(label)
+            result = weibo.start(label, allowed_topics=allowed_topics)
         except Exception as exc:
             logger.error("%s | 执行异常: %s", label, exc)
             result = AccountResult(
@@ -163,9 +181,12 @@ def run_dry_run(config: tomlkit.TOMLDocument, accounts: list, logger) -> list[Ac
 
         cookie = _resolve_cookie(acc, logger)
         weibo = Weibo(cookie)
+        allowed_topics = checkin_topics(acc)
+        if allowed_topics:
+            logger.info("%s | 仅显示指定超话: %s", label, ", ".join(allowed_topics))
 
         try:
-            result = weibo.dry_run(label)
+            result = weibo.dry_run(label, allowed_topics=allowed_topics)
         except Exception as exc:
             logger.error("%s | 执行异常: %s", label, exc)
             result = AccountResult(
